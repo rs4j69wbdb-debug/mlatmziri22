@@ -1,0 +1,42 @@
+name: Build Demo Dylib
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Xcode
+        run: xcodebuild -version
+
+      - name: Create Demo Source
+        run: |
+          mkdir -p Demo
+          cat > Demo/demo.c <<'EOF'
+          int dolphin_demo(void) {
+              return 1;
+          }
+          EOF
+
+      - name: Build dylib
+        run: |
+          xcrun --sdk iphoneos clang \
+            -dynamiclib \
+            -arch arm64 \
+            -miphoneos-version-min=15.0 \
+            Demo/demo.c \
+            -o libDolphinDemo.dylib
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dolphin-Demo-Dylib
+          path: libDolphinDemo.dylib
